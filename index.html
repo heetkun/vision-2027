@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 vision binder</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital@1&family=DM+Mono&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:radial-gradient(ellipse at 20% 0%,#243047 0%,transparent 55%),radial-gradient(ellipse at 90% 100%,#1e2634 0%,transparent 60%),linear-gradient(180deg,#0b0d11,#101216 45%,#1a1e27);color:#E8E8E3;font-family:'IBM Plex Sans',sans-serif;min-height:100vh;padding:12px 10px 40px;text-transform:lowercase}
+.wrap{max-width:720px;margin:0 auto;background:#17191F;border:1px solid #77808D;border-radius:12px;padding:18px 16px}
+.mono{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.14em;font-size:10px;color:#C4C9D1}
+.c{text-align:center}
+h2,h3{font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.06em;text-align:center;margin:14px 0 10px}
+.bebas{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:.03em;line-height:1}
+.pill{background:none;color:#D6B34A;border:1px solid #D6B34A;border-radius:999px;padding:7px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.pill.on{background:#D6B34A;color:#101216}
+.nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px}
+.row3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.big{font-family:Cinzel,Georgia,serif;font-size:30px;text-align:center}
+.big2{font-family:Cinzel,Georgia,serif;font-size:36px;text-align:center;margin-top:10px}
+.card{display:block;width:100%;text-align:left;background:#1d2028;color:#E8E8E3;border:1px solid #292E38;border-radius:10px;padding:14px;margin:10px 0;position:relative;font:inherit;cursor:pointer}
+.card.on{border-color:#D6B34A}
+.gn{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.04em;line-height:1.1}
+.ct{font-size:15px;margin:4px 0}
+.stamp{position:absolute;right:12px;top:12px;transform:rotate(-8deg);border:1.5px solid #D6B34A;color:#D6B34A;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.2em;padding:2px 8px;text-transform:uppercase}
+.dots{text-align:center;margin-top:10px}
+.dots i{display:inline-block;width:10px;height:10px;border:1px solid #77808D;border-radius:50%;margin:2px}
+.dots i.f{background:#D6B34A;border-color:#D6B34A}
+input,select{width:100%;background:#101216;color:#E8E8E3;border:1px solid #77808D;border-radius:6px;padding:10px;font:inherit;margin:4px 0}
+.form{margin:12px 0}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.list{list-style:none;padding:0;margin:12px 0}
+.list li,.lg{border-bottom:1px solid #292E38;padding:8px 0;font-size:14px}
+.goal{border-bottom:1px solid #292E38;padding:12px 0}
+.row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid #292E38}
+.row.cur{border-left:2px solid #D6B34A;padding-left:8px}
+.row.cur .mo{color:#D6B34A}
+.mo{font-family:Cinzel,Georgia,serif;font-size:13px}
+ul.mini{margin:4px 0;padding-left:16px;font-size:14px;color:#C4C9D1}
+.cal{border-bottom:1px solid #292E38;padding:10px 0;font-size:14px}
+.nt{font-size:13px;padding:6px}
+.gd{color:#D6B34A}
+.note{color:#D6B34A;font-size:12px;text-align:center;min-height:16px;margin-top:8px}
+@media(min-width:720px){.wrap{padding:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="nav" class="nav"></div>
+<div id="main"></div>
+<div id="note" class="note"></div>
+</div>
+<script>
+const MN=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const DN=['sun','mon','tue','wed','thu','fri','sat'];
+const CATS=['food extras','toiletries','transport','personal and social','unplanned'];
+const KEY='vision2027.v2';
+const p2=n=>(n<10?'0':'')+n;
+const K=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const pd=s=>{const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]||1)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return K(d)};
+const ym=s=>s.slice(0,7);
+const mdiff=(a,b)=>{const x=a.split('-').map(Number),y=b.split('-').map(Number);return (y[0]-x[0])*12+(y[1]-x[1])};
+const ymAdd=(s,n)=>{const a=s.split('-').map(Number);const d=new Date(a[0],a[1]-1+n,1);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
+const monthsList=g=>{const out=[];let m=g.s;while(m<=g.d){out.push(m);m=ymAdd(m,1)}return out};
+const TRIP=d=>d>='2026-12-23'&&d<='2026-12-29';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-IN');
+
+// goal data: p = phases, each phase = [name, "action|minutes", x3]
+const G=[
+{n:'learn python 100%',d:'2027-03',s:'2026-12',p:[
+['python basics: cs50p, variables, loops, functions','solve 5 leetcode easy problems|30','write one script with functions|25','take notes on one cs50p lecture|20'],
+['data tools: numpy, pandas, git','solve 5 leetcode list and string problems|30','load a csv with pandas and filter it|25','push one week of code to github|15'],
+['classes and projects','solve 5 leetcode medium problems|30','build a small class-based project|30','refactor one script with type hints|20']]},
+{n:'learn advanced ai/ml',d:'2027-03',s:'2026-12',p:[
+['math: linear algebra and probability','watch one 3blue1brown video|15','take notes on one statquest video|15','work through one matrix exercise|15'],
+['first models: regression and classifiers','fit one linear model with sklearn|25','explain one metric in your own words|10','plot one training result|15'],
+['neural networks','follow one karpathy lecture step|25','build a tiny neural net with numpy|30','write a one-page summary of it|15']]},
+{n:'save ₹2,000 a month',d:'2027-12',s:'2027-01',p:[
+['track every rupee','log every expense for the day|5','check the savings page|5','cancel one unused subscription|10'],
+['cut and compare','compare two toiletry prices|15','plan meals to cut food spend|15','review last month top category|15'],
+['steady habit','move ₹2,000 on the 6th|5','review savings and trip fund|10','skip one non-essential buy|5']]},
+{n:'9+ gpa, a+ every semester',d:'2027-12',s:'2026-12',p:[
+['study system','write a weekly study plan|20','reread lecture notes within 24 hours|25','solve one past-paper question|30'],
+['active recall','summarise one unit into one page|25','answer one timed exam question|25','ask your professor one question|10'],
+['mock exams','do one timed mock exam|30','fix every mistake from the mock|25','plan next semester study schedule|15']]},
+{n:'athletic, lean physique',d:'2027-12',s:'2026-12',p:[
+['form and routine','gym session, 6 days a week|30','eat one protein-rich meal|10','sleep before midnight|5'],
+['progressive overload','add one rep to one main lift|30','20 minutes of core work|20','stretch for 10 minutes|10'],
+['back and shoulders','train back and shoulders, heavier|30','15 minutes of shoulder mobility|15','compare monthly progress photos|10']]},
+{n:'learn italian',d:'2027-12',s:'2026-12',p:[
+['first words','study 10 italian words with flashcards|15','complete one italian lesson|20','say five sentences out loud|10'],
+['listening and grammar','watch 15 minutes of italian with subtitles|15','write one diary entry in italian|15','review one grammar topic|20'],
+['speaking and exam prep','10-minute italian conversation|20','take one practice test for a2 to b1|30','check italian requirements for your shortlist|20']]},
+{n:'manage my finances',d:'2027-12',s:'2027-01',p:[
+['budget basics','write your monthly budget table|20','log every rupee for one day|5','set aside ₹2,000 for the trip fund|5'],
+['cut the waste','compare gym plans and keep the cheapest|10','compare protein and creatine prices|15','cut one unnecessary expense|10'],
+['trip and investment','plan the december 2027 trip budget|20','review sip and trip fund|15','set next month spending limit|10']]}
+];
+
+let S=null,mem=null,saveFail=false,view='today',viewDate=K(new Date());
+
+function fresh(){return{goals:G.map(g=>({n:g.n,d:g.d,s:g.s,easy:false,cons:0,adv:0})),days:{},sv:[],exp:[],flex:3385,books:{now:'',fin:[],pages:{}},notes:{},log:[],last:''}}
+function load(){
+  let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+  if(!raw)raw=mem;
+  let o=null;try{o=JSON.parse(raw)}catch(e){}
+  S=(o&&Array.isArray(o.goals)&&o.goals.length===7&&o.days&&typeof o.days==='object')?o:fresh();
+  const f=fresh();for(const key in f)if(S[key]===undefined)S[key]=f[key];
+}
+function save(){const s=JSON.stringify(S);mem=s;try{localStorage.setItem(KEY,s);saveFail=false}catch(e){saveFail=true}}
+function logIt(t){S.log.unshift(new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+' · '+t);if(S.log.length>300)S.log.length=300}
+
+function phaseOf(i,day){const g=S.goals[i];const m=Math.max(0,mdiff(g.s,ym(day)))+g.adv;return Math.min(G[i].p.length-1,m)}
+function active(i,day){return ym(day)>=S.goals[i].s&&ym(day)<=S.goals[i].d}
+function lastPicked(i){let b='';for(const d in S.days){if(d>b&&S.days[d].acts.some(a=>a.g===i))b=d}return b}
+function makeDay(day){
+  const we=[0,6].includes(pd(day).getDay());
+  const budget=we?90:60;
+  const ord=Math.round(pd(day).getTime()/864e5);
+  const ids=G.map((_,i)=>i).filter(i=>active(i,day)).sort((a,b)=>{const x=lastPicked(a),y=lastPicked(b);return x<y?-1:x>y?1:a-b}).slice(0,3);
+  const acts=ids.map(i=>{const j=(ord+i)%3;const [t,m]=G[i].p[phaseOf(i,day)][1+j].split('|');return{g:i,t,m:+m,easy:S.goals[i].easy}});
+  let tot=acts.reduce((s,a)=>s+(a.easy?5:a.m),0);
+  for(const a of acts){if(tot<=budget)break;if(!a.easy){tot-=a.m-5;a.easy=true}}
+  return acts;
+}
+function ensure(day){if(!S.days[day]){S.days[day]={acts:makeDay(day),done:[false,false,false],closed:false};save()}}
+
+function adapt(){
+  const t=K(new Date());
+  if(S.last===t)return;
+  const prev=addD(t,-1);
+  for(const d in S.days){const x=S.days[d];if(d<t&&!x.closed){x.closed=true;const c=x.done.filter(Boolean).length;logIt('day '+d+': '+c+' of 3'+(c<3?' (streak reset)':''))}}
+  S.goals.forEach((g,i)=>{
+    const pv=S.days[prev];
+    if(pv)pv.acts.forEach((a,x)=>{if(a.g===i){g.cons=pv.done[x]?g.cons+1:0}});
+    let sk=0;
+    for(let j=1;j<=7;j++){const d=S.days[addD(t,-j)];if(d)d.acts.forEach((a,x)=>{if(a.g===i&&!d.done[x])sk++})}
+    if(!g.easy&&sk>=3){g.easy=true;g.cons=0;logIt(g.n+': skipped '+sk+' times in 7 days; switched to easy versions')}
+    else if(g.easy&&g.cons>=3){g.easy=false;g.cons=0;logIt(g.n+': 3 in a row; back to full versions')}
+    if(active(i,t)&&phaseOf(i,t)<G[i].p.length-1&&S.days[t]&&false){}
+  });
+  S.last=t;
+  ensure(t);
+  save();
+}
+function tog(d,i){
+  const x=S.days[d];if(!x||d>K(new Date()))return;
+  x.done[i]=!x.done[i];const a=x.acts[i];
+  logIt((x.done[i]?'checked: ':'unchecked: ')+a.t+' ('+S.goals[a.g].n+', '+d+')');
+  if(x.done.every(Boolean))logIt('day '+d+': 3 of 3');
+  save();render();
+}
+function streak(){
+  let d=K(new Date());
+  if(!(S.days[d]&&S.days[d].done.every(Boolean)))d=addD(d,-1);
+  let n=0;while(S.days[d]&&S.days[d].done.every(Boolean)){n++;d=addD(d,-1)}
+  return n;
+}
+function card(d,i){
+  const x=S.days[d],a=x.acts[i],g=S.goals[a.g];
+  const t=a.easy?'5-min version: '+a.t:a.t;
+  return '<button class="card'+(x.done[i]?' on':'')+'" onclick="tog(\''+d+'\','+i+')"><div class="gn">'+esc(g.n)+'</div><div class="ct">'+esc(t)+'</div><div class="mono">'+(a.easy?5:a.m)+' min'+(a.easy?' · easy':'')+'</div>'+(x.done[i]?'<span class="stamp">done</span>':'')+'</button>';
+}
+function vToday(){
+  const t=K(new Date()),d=viewDate;ensure(d);
+  const x=S.days[d],dt=pd(d),pv=pd(addD(d,-1)),nx=pd(addD(d,1));
+  const dots=Array.from({length:14},(_,j)=>{const y=S.days[addD(t,j-13)];return '<i class="'+(y&&y.done.every(Boolean)?'f':'')+'"></i>'}).join('');
+  const st=streak();
+  return '<div class="row3"><button class="pill" onclick="shift(-1)">'+DN[pv.getDay()]+' '+pv.getDate()+'</button><div class="big">'+dt.getDate()+' '+MN[dt.getMonth()]+'</div><button class="pill" onclick="shift(1)">'+DN[nx.getDay()]+' '+nx.getDate()+'</button></div>'
+   +'<div class="mono c" style="margin-top:6px">'+(d===t?'today':'viewing')+' · '+DN[dt.getDay()]+' '+dt.getFullYear()+(TRIP(d)?' · trip (offline)':'')+'</div>'
+   +'<h3><span class="bebas">today\'s</span> 3 things</h3>'
+   +x.acts.map((a,i)=>card(d,i)).join('')
+   +'<div class="dots">'+dots+'</div><div class="mono c" style="margin-top:6px">streak: '+st+' day'+(st===1?'':'s')+'</div>';
+}
+function vGoals(){
+  const cur=ym(K(new Date()));
+  return S.goals.map((g,i)=>{
+    const ms=monthsList(g);const pos=ms.indexOf(cur);
+    return '<div class="goal"><div class="gn">'+esc(g.n)+'</div><div class="mono">'+(pos>=0?'month '+(pos+1)+' of '+ms.length:'not started yet')+' · due '+MN[+g.d.slice(5)-1]+' '+g.d.slice(0,4)+(g.easy?' · easy mode':'')+'</div>'
+     +ms.map((m,j)=>{const ph=G[i].p[Math.min(G[i].p.length-1,j)];return '<div class="row'+(m===cur?' cur':'')+'"><div class="mo">'+MN[+m.slice(5)-1]+' '+m.slice(0,4)+'</div><div><b>'+esc(ph[0])+'</b><ul class="mini">'+ph.slice(1).map(a=>{const [t,mm]=a.split('|');return '<li>'+esc(t)+' <span class="mono">'+mm+' min</span></li>'}).join('')+'</ul></div></div>'}).join('')
+     +'</div>';
+  }).join('');
+}
+function svTot(){return S.sv.reduce((s,x)=>s+(x.t==='dep'?x.a:-x.a),0)}
+function dueMonths(){const n=new Date();let m=(n.getFullYear()-2027)*12+n.getMonth()+1;if(n.getDate()<6)m--;return Math.max(0,m)}
+function addSv(t){const a=+document.getElementById('sa').value;if(!(a>0))return;S.sv.unshift({d:document.getElementById('sd').value||K(new Date()),a:a,t:t});logIt('savings '+(t==='dep'?'deposit':'withdrawal')+' ₹'+a);save();render()}
+function vSav(){
+  const exp=2000*dueMonths(),tot=svTot(),gap=exp-tot;
+  return '<h2>savings</h2><div class="big2">₹'+fmt(tot)+'</div><div class="mono c">collected · expected so far ₹'+fmt(exp)+'</div><div class="mono c" style="margin-top:4px">'+(gap>0?'short by ₹'+fmt(gap):'on track')+'</div>'
+   +'<div class="form"><input id="sa" type="number" inputmode="numeric" placeholder="amount ₹"><input id="sd" type="date" value="'+K(new Date())+'"><div class="btns"><button class="pill" onclick="addSv(\'dep\')">+ deposit</button><button class="pill" onclick="addSv(\'wd\')">- withdrawal</button></div></div>'
+   +'<ul class="list">'+(S.sv.map(x=>'<li><span class="mono">'+x.d+'</span> '+(x.t==='dep'?'+':'-')+'₹'+fmt(x.a)+'</li>').join('')||'<li>no entries yet</li>')+'</ul>';
+}
+function addExp(){const a=+document.getElementById('ea').value;if(!(a>0))return;const c=document.getElementById('ec').value,n=document.getElementById('en').value.slice(0,60);S.exp.unshift({d:K(new Date()),a:a,c:c,n:n});logIt('expense ₹'+a+' ('+c+')');save();render()}
+function vBud(){
+  const t=ym(K(new Date()));
+  const m=S.exp.filter(e=>ym(e.d)===t);
+  const sp=m.reduce((s,e)=>s+e.a,0);
+  return '<h2>budget · '+MN[new Date().getMonth()]+'</h2>'
+   +'<div class="mono c">fixed: sip ₹4,000 · gym ₹450 · youtube ₹90 · icloud ₹75</div>'
+   +'<div class="mono c" style="margin-top:4px">mother\'s ₹2,000 sip sits outside this budget</div>'
+   +'<div class="big2">₹'+fmt(sp)+' spent</div><div class="mono c">flexible limit ₹'+fmt(S.flex)+' · left ₹'+fmt(S.flex-sp)+'</div>'
+   +CATS.map(c=>'<div class="lg">'+c+': ₹'+fmt(m.filter(e=>e.c===c).reduce((s,e)=>s+e.a,0))+'</div>').join('')
+   +'<div class="form"><input id="ea" type="number" inputmode="numeric" placeholder="amount ₹"><select id="ec">'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</select><input id="en" placeholder="what for"><div class="btns"><button class="pill" onclick="addExp()">log expense</button></div></div>'
+   +'<ul class="list">'+(S.exp.slice(0,40).map(e=>'<li><span class="mono">'+e.d+' · '+e.c+'</span> ₹'+fmt(e.a)+' '+esc(e.n)+'</li>').join('')||'<li>no expenses yet</li>')+'</ul>';
+}
+function bookNow(){S.books.now=document.getElementById('bn').value.slice(0,80);save()}
+function bookPages(){const v=document.getElementById('bp').value;if(v!==''){S.books.pages[K(new Date())]=+v;logIt('pages read: '+v);save();render()}}
+function finish(){if(!S.books.now)return;S.books.fin.unshift(S.books.now);logIt('finished '+S.books.now);S.books.now='';save();render()}
+function vBooks(){
+  const b=S.books,t=K(new Date());
+  const wk=Object.keys(b.pages).filter(d=>d>addD(t,-7)&&d<=t).reduce((s,d)=>s+b.pages[d],0);
+  return '<h2>books</h2>'
+   +'<div class="form"><div class="mono">reading right now</div><input id="bn" value="'+esc(b.now)+'" placeholder="book title" onchange="bookNow()"><div class="btns"><button class="pill" onclick="finish()">mark finished</button></div></div>'
+   +'<div class="form"><div class="mono">pages read today</div><input id="bp" type="number" inputmode="numeric" value="'+(b.pages[t]!==undefined?b.pages[t]:'')+'" placeholder="0" onchange="bookPages()"></div>'
+   +'<div class="mono c">pages this week: '+wk+'</div>'
+   +'<div class="mono c" style="margin-top:12px">finished</div><ul class="list">'+(b.fin.map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>none yet</li>')+'</ul>';
+}
+function note(d,v){S.notes[d]=v.slice(0,200);save()}
+function vCal(){
+  const t=K(new Date());
+  let h='<h2>calendar</h2><div class="mono c">next 30 days · notes save as you type</div>';
+  for(let j=0;j<30;j++){
+    const d=addD(t,j);ensure(d);
+    const x=S.days[d],dt=pd(d);
+    h+='<div class="cal"><div class="mo">'+dt.getDate()+' '+MN[dt.getMonth()].slice(0,3)+' · '+DN[dt.getDay()]+(TRIP(d)?' · <span class="gd">offline trip</span>':'')+'</div>'
+      +x.acts.map(a=>'<div class="mono" style="text-transform:none;letter-spacing:0;font-size:13px">'+esc(S.goals[a.g].n)+': '+esc(a.easy?'5-min version: '+a.t:a.t)+'</div>').join('')
+      +'<input class="nt" value="'+esc(S.notes[d]||'')+'" placeholder="note" onchange="note(\''+d+'\',this.value)"></div>';
+  }
+  return h;
+}
+function vLog(){return '<h2>log</h2>'+(S.log.length?S.log.slice(0,200).map(e=>'<div class="lg">'+esc(e)+'</div>').join(''):'<p class="c">nothing logged yet.</p>')}
+
+function go(v){view=v;if(v==='today')viewDate=K(new Date());window.scrollTo(0,0);render()}
+function shift(n){viewDate=addD(viewDate,n);render()}
+function render(){
+  const tabs=[['today','today'],['goals','7 goals'],['savings','savings'],['budget','budget'],['books','books'],['calendar','calendar'],['log','log']];
+  document.getElementById('nav').innerHTML=tabs.map(t=>'<button class="pill'+(view===t[0]?' on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>').join('');
+  const f={today:vToday,goals:vGoals,savings:vSav,budget:vBud,books:vBooks,calendar:vCal,log:vLog}[view];
+  document.getElementById('main').innerHTML=f();
+  document.getElementById('note').textContent=saveFail?"progress won't save in this preview. open the file in your browser to keep it.":'';
+}
+try{load();adapt()}catch(e){S=fresh();try{ensure(K(new Date()))}catch(x){}}
+render();
+</script>
+</body>
+</html>
