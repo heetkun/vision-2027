@@ -69,11 +69,11 @@ const fmt=n=>Number(n).toLocaleString('en-IN');
 
 // goal data: p = phases, each phase = [name, "action|minutes", x3]
 const G=[
-{n:'learn python 100%',d:'2027-03',s:'2026-12',p:[
+{n:'learn python 100%',from:'2026-12-17',d:'2027-03',s:'2026-12',p:[
 ['python basics: cs50p, variables, loops, functions','solve 5 leetcode easy problems|30','write one script with functions|25','take notes on one cs50p lecture|20'],
 ['data tools: numpy, pandas, git','solve 5 leetcode list and string problems|30','load a csv with pandas and filter it|25','push one week of code to github|15'],
 ['classes and projects','solve 5 leetcode medium problems|30','build a small class-based project|30','refactor one script with type hints|20']]},
-{n:'learn advanced ai/ml',d:'2027-03',s:'2026-12',p:[
+{n:'learn advanced ai/ml',from:'2026-12-17',d:'2027-03',s:'2026-12',p:[
 ['math: linear algebra and probability','watch one 3blue1brown video|15','take notes on one statquest video|15','work through one matrix exercise|15'],
 ['first models: regression and classifiers','fit one linear model with sklearn|25','explain one metric in your own words|10','plot one training result|15'],
 ['neural networks','follow one karpathy lecture step|25','build a tiny neural net with numpy|30','write a one-page summary of it|15']]},
@@ -81,7 +81,7 @@ const G=[
 ['track every rupee','log every expense for the day|5','check the savings page|5','cancel one unused subscription|10'],
 ['cut and compare','compare two toiletry prices|15','plan meals to cut food spend|15','review last month top category|15'],
 ['steady habit','move ₹2,000 on the 6th|5','review savings and trip fund|10','skip one non-essential buy|5']]},
-{n:'9+ gpa, a+ every semester',d:'2027-12',s:'2026-12',p:[
+{n:'9+ gpa, a+ every semester',from:'2027-01-07',d:'2027-12',s:'2026-12',p:[
 ['study system','write a weekly study plan|20','reread lecture notes within 24 hours|25','solve one past-paper question|30'],
 ['active recall','summarise one unit into one page|25','answer one timed exam question|25','ask your professor one question|10'],
 ['mock exams','do one timed mock exam|30','fix every mistake from the mock|25','plan next semester study schedule|15']]},
@@ -113,13 +113,15 @@ function save(){const s=JSON.stringify(S);mem=s;try{localStorage.setItem(KEY,s);
 function logIt(t){S.log.unshift(new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+' · '+t);if(S.log.length>300)S.log.length=300}
 
 function phaseOf(i,day){const g=S.goals[i];const m=Math.max(0,mdiff(g.s,ym(day)))+g.adv;return Math.min(G[i].p.length-1,m)}
-function active(i,day){return ym(day)>=S.goals[i].s&&ym(day)<=S.goals[i].d}
+function active(i,day){return day>=(G[i].from||'0000-00-00')&&ym(day)>=S.goals[i].s&&ym(day)<=S.goals[i].d}
 function lastPicked(i){let b='';for(const d in S.days){if(d>b&&S.days[d].acts.some(a=>a.g===i))b=d}return b}
 function makeDay(day){
   const we=[0,6].includes(pd(day).getDay());
   const budget=we?90:60;
   const ord=Math.round(pd(day).getTime()/864e5);
-  const ids=G.map((_,i)=>i).filter(i=>active(i,day)).sort((a,b)=>{const x=lastPicked(a),y=lastPicked(b);return x<y?-1:x>y?1:a-b}).slice(0,3);
+  const fixed=[0,1].filter(i=>active(i,day));
+const rest=G.map((_,i)=>i).filter(i=>active(i,day)&&!fixed.includes(i)).sort((a,b)=>{const x=lastPicked(a),y=lastPicked(b);return x<y?-1:x>y?1:a-b}).slice(0,3-fixed.length);
+const ids=fixed.concat(rest);
   const acts=ids.map(i=>{const j=(ord+i)%3;const [t,m]=G[i].p[phaseOf(i,day)][1+j].split('|');return{g:i,t,m:+m,easy:S.goals[i].easy}});
   let tot=acts.reduce((s,a)=>s+(a.easy?5:a.m),0);
   for(const a of acts){if(tot<=budget)break;if(!a.easy){tot-=a.m-5;a.easy=true}}
